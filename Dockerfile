@@ -1,9 +1,8 @@
-FROM php:8.0-apache
-
 # Установите системные зависимости
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
+    curl \
     libzip-dev \
     libpng-dev \
     libonig-dev \
@@ -18,7 +17,11 @@ RUN apt-get update && apt-get install -y \
     sockets \
     zip
 
-# 3. УСТАНАВЛИВАЕМ COMPOSER (самое важное!)
+# Установите Symfony CLI
+RUN curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
+    && apt-get install -y symfony-cli
+
+# Установите Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && chmod +x /usr/local/bin/composer
 
@@ -49,4 +52,3 @@ EXPOSE 8080
 
 # Запустите Apache
 CMD ["apache2-foreground"]
-
