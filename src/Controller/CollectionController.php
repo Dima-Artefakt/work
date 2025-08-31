@@ -45,7 +45,7 @@ class CollectionController extends AbstractController
     }
 
     #[Route('/collectionPage/addComment/{id}', name: 'collectionPageAddComment')]
-    public function collectionPageComment($id,EntityManagerInterface $em, Request $request){
+    public function collectionPageComment($id, EntityManagerInterface $em, Request $request){
         $user = $this->getUser();
         $itemPageCollection = $em->getRepository(ItemCollection::class)->findOneBy(['id' => $id]);
         $comment = $request->get('commentText');
