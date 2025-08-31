@@ -20,32 +20,56 @@ RUN apt-get update && apt-get install -y \
     zip
 
 # Установите Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && chmod +x /usr/local/bin/composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Включите mod_rewrite для Apache
 RUN a2enmod rewrite
 
 # Установите рабочую директорию
-WORKDIR /var/www/html/work
+WORKDIR /var/www/html
 
 # Скопируйте composer.json и composer.lock
 COPY composer.json composer.lock ./
 
-# Установите зависимости PHP (с отключением скриптов чтобы избежать ошибки symfony-cmd)
+# Установите зависимости PHP
 RUN composer install --no-dev --no-interaction --optimize-autoloader --no-scripts
 
 # Скопируйте весь код проекта
 COPY . .
 
-# Скопируйте конфигурацию Apache
-COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
+# Создайте apache конфиг на лету (важно для Render)
+RUN echo '<VirtualHost *:8080>\n\
+    ServerAdmin webmaster@localhost\n\
+    DocumentRoot /var/www/html/public\n\
+    \n\
+    <Directory /var/www/html/public>\n\
+        AllowOverride All\n\
+        Options -Indexes +FollowSymLinks\n\
+        DirectoryIndex index.php index.html\n\
+        \n\
+        <RequireAll>\n\
+            Require all granted\n\
+        </RequireAll>\n\
+    </Directory>\n\
+    \n\
+    ErrorLog ${APACHE_LOG_DIR}/error.log\n\
+    CustomLog ${APACHE_LOG_DIR}/access.log combined\n\
+</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
+
+# Также обновите apache2.conf для Render
+RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/apache2.conf
+RUN sed -i 's|/var/www/|/var/www/html/public/|g' /etc/apache2/conf-available/docker-php.conf
+
+# Убедитесь, что index.php существует
+RUN if [ ! -f /var/www/html/public/index.php ]; then \
+    echo "<?php echo 'Application is running!'; ?>" > /var/www/html/public/index.php; \
+    fi
 
 # Установите права доступа
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
-# Укажите порт
+# Укажите порт (Render использует порт 10000 по умолчанию)
 EXPOSE 8080
 
 # Запустите Apache
