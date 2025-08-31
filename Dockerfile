@@ -18,8 +18,11 @@ RUN apt-get update && apt-get install -y \
     sockets \
     zip
 
-# Установите Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Установка Composer (ПРАВИЛЬНЫЙ способ)
+COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+
+# Альтернативная установка Composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Включите mod_rewrite для Apache
 RUN a2enmod rewrite
