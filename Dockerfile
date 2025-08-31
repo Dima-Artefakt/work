@@ -1,3 +1,5 @@
+FROM php:8.0-apache
+
 # Установите системные зависимости
 RUN apt-get update && apt-get install -y \
     git \
@@ -17,10 +19,6 @@ RUN apt-get update && apt-get install -y \
     sockets \
     zip
 
-# Установите Symfony CLI
-RUN curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
-    && apt-get install -y symfony-cli
-
 # Установите Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && chmod +x /usr/local/bin/composer
@@ -34,8 +32,8 @@ WORKDIR /var/www/html
 # Скопируйте composer.json и composer.lock
 COPY composer.json composer.lock ./
 
-# Установите зависимости PHP
-RUN composer install --no-dev --no-interaction --optimize-autoloader
+# Установите зависимости PHP (с отключением скриптов чтобы избежать ошибки symfony-cmd)
+RUN composer install --no-dev --no-interaction --optimize-autoloader --no-scripts
 
 # Скопируйте весь код проекта
 COPY . .
