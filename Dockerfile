@@ -27,7 +27,7 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 RUN a2enmod rewrite
 
 # Установите рабочую директорию
-WORKDIR /var/www/html
+WORKDIR /var/www/html/work
 
 # Скопируйте composer.json и composer.lock
 COPY composer.json composer.lock ./
