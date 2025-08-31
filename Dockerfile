@@ -48,3 +48,4 @@ EXPOSE 8080
 
 # Запустите Apache
 CMD ["apache2-foreground"]
+
