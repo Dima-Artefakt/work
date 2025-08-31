@@ -2,13 +2,13 @@
 
     $('#buttonAddComment').on('click', function() {
         
-        console.log('buttonAddComment' );
+        console.log('buttonAddComment');
         var textarea = $('textarea[name="comment"]')
         var commentText =  textarea.val();
         if(commentText){
             var postId = $('textarea').attr('data-id');
 
-            var url = "/collectionPage/addComment/"+ postId;
+            var url = "addComment/"+ postId;
             $.ajax({
                 method: 'POST',
                 url: url,
@@ -26,7 +26,7 @@
             textarea.addClass('bocl14');
             textarea.removeClass('bocl13');
         }
-        
+         
     });
 
     /*==================================================================
