@@ -1,42 +1,50 @@
-FROM php:8.0-apache 
+FROM php:8.0-apache
 
-# Установите системные зависимости 
-RUN apt-get update && apt-get install -y \ 
-git \ 
-unzip \ 
-libzip-dev \ 
-libpng-dev \ 
-libonig-dev \ 
-libxml2-dev \ 
-&& docker-php-ext-install \ 
-pdo_mysql \ 
-mbstring \ 
-exif \ 
-pcntl \ 
-bcmath \ 
-gd \ 
-sockets \ 
-zip 
+# Установите системные зависимости
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    && docker-php-ext-install \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    sockets \
+    zip
 
-# Установите Composer 
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer 
+# Установите Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Включите mod_rewrite для Apache 
-RUN a2enmod rewrite 
-# Установите рабочую директорию 
-WORKDIR /var/www/html 
-# Скопируйте composer.json и composer.lock 
-COPY composer.json composer.lock ./ 
-# Установите зависимости PHP 
-RUN composer install --no-dev --no-interaction --optimize-autoloader 
-# Скопируйте весь код проекта 
-COPY . . 
-# Скопируйте конфигурацию Apache 
-COPY docker/apache.conf 
-/etc/apache2/sites-available/000-default.conf 
-# Установите права доступа 
-RUN chown -R www-data:www-data /var/www/html \ && chmod -R 755 /var/www/html 
-# Укажите порт 
-EXPOSE 8080 
-# Запустите Apache 
+# Включите mod_rewrite для Apache
+RUN a2enmod rewrite
+
+# Установите рабочую директорию
+WORKDIR /var/www/html
+
+# Скопируйте composer.json и composer.lock
+COPY composer.json composer.lock ./
+
+# Установите зависимости PHP
+RUN composer install --no-dev --no-interaction --optimize-autoloader
+
+# Скопируйте весь код проекта
+COPY . .
+
+# Скопируйте конфигурацию Apache
+COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
+
+# Установите права доступа
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html
+
+# Укажите порт
+EXPOSE 8080
+
+# Запустите Apache
 CMD ["apache2-foreground"]
