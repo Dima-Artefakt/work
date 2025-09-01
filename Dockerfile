@@ -84,9 +84,6 @@ EXPOSE 10000
 # Запустите Apache
 CMD ["apache2-foreground"]
 
-# Устанавливаем зависимости
-RUN composer install --no-dev --optimize-autoloader
-
 # Выполняем миграции
 RUN php bin/console doctrine:migrations:migrate --no-interaction --env=prod
 
