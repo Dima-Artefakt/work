@@ -5,9 +5,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     unzip \
     libzip-dev \
-    libpng-dev
-
-RUN docker-php-ext-install pdo_mysql mbstring zip gd
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    && docker-php-ext-install pdo_mysql mbstring zip gd
 
 WORKDIR /var/www/html
 
@@ -21,9 +22,14 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 # Копируем весь код
 COPY . .
 
-# Создаем директории
-RUN mkdir -p var/cache var/log && chmod -R 777 var/
+# Создаем директории и настраиваем права
+RUN mkdir -p var/cache var/log && \
+    chmod -R 777 var/
+
+# Очищаем кеш Symfony
+RUN php bin/console cache:clear --env=prod --no-warmup || true
 
 EXPOSE 10000
 
-CMD ["php", "-S", "0.0.0.0:10000", "-t", "public"]
+# Запускаем PHP built-in server (используем полный путь)
+CMD ["/usr/local/bin/php", "-S", "0.0.0.0:10000", "-t", "public"]
