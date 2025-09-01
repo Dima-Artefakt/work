@@ -1,37 +1,39 @@
-FROM php:8.0-cli
+FROM php:8.0-fpm
 
-# Установите системные зависимости и убедитесь что PHP остается
+# Установка системных зависимостей
 RUN apt-get update && apt-get install -y \
+    git \
     curl \
-    unzip \
-    libzip-dev \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip gd \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    zip \
+    unzip \
+    libzip-dev
 
-# Устанавливаем Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# Очистка кеша
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /var/www/html
+# Установка PHP расширений
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
-# Копируем файлы для composer
-COPY composer.json composer.lock ./
+# Установка Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Устанавливаем зависимости
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Создание рабочей директории
+WORKDIR /var/www
 
-# Копируем весь код
+# Копирование файлов проекта
 COPY . .
 
-# Создаем директории и настраиваем права
-RUN mkdir -p var/cache var/log && \
-    chmod -R 777 var/
+# Установка зависимостей
+RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Проверяем что PHP доступен
-RUN which php && php --version
+# Настройка прав
+RUN chown -R www-data:www-data /var/www
 
-EXPOSE 8080
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+# Expose порт
+EXPOSE 8000
+
+# Запуск Symfony server
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]
