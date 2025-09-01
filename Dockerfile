@@ -33,7 +33,5 @@ RUN mkdir -p var/cache var/log && \
 # Проверяем что PHP доступен
 RUN which php && php --version
 
-EXPOSE 10000
-
-# Используем просто 'php' без пути
-CMD ["php", "-S", "0.0.0.0:10000", "-t", "public"]
+EXPOSE 8080
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
