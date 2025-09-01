@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: symfony-app
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    port: 10000
+    # ОТКЛЮЧАЕМ автоматический запуск Composer
+    buildCommand: ""
+    startCommand: "apache2-foreground"
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: APP_SECRET
+        generateValue: true
