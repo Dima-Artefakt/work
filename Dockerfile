@@ -22,9 +22,14 @@ COPY . .
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 # Настройка прав
-RUN chmod -R 755 var/
+RUN mkdir -p var/cache var/log
+RUN chmod -R 777 var/
+
+# Отладочная информация
+RUN echo "PHP version:" && php --version
+RUN echo "Public directory:" && ls -la public/
 
 EXPOSE 8080
 
-# Стартовая команда
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+# Используйте shell форму команды
+CMD php -S 0.0.0.0:8080 -t public
