@@ -41,6 +41,11 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 # Скопируйте весь код проекта
 COPY . .
 
+# Создаем var/ директории и устанавливаем права
+RUN mkdir -p /var/www/html/var/cache /var/www/html/var/log && \
+    chown -R www-data:www-data /var/www/html/var && \
+    chmod -R 775 /var/www/html/var
+
 # Настройка Apache для Render.com
 # Изменим порт Apache с 80 на 10000
 RUN sed -i 's/80/10000/g' /etc/apache2/ports.conf
