@@ -28,7 +28,7 @@ RUN a2enmod rewrite
 # Установите рабочую директорию
 WORKDIR /var/www/html
 
-# Скопируйте composer.json и composer.lock
+# Скопируйте только файлы необходимые для composer
 COPY composer.json composer.lock ./
 
 # Установите зависимости PHP
@@ -37,34 +37,26 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 # Скопируйте весь код проекта
 COPY . .
 
-# Настройка Apache для Render (использует порт 10000)
-RUN echo '<VirtualHost *:10000>\n\
-    ServerAdmin webmaster@localhost\n\
+# Настройка Apache для порта 10000 (Render)
+RUN echo 'Listen 10000\n\
+<VirtualHost *:10000>\n\
     DocumentRoot /var/www/html/public\n\
     \n\
     <Directory /var/www/html/public>\n\
         AllowOverride All\n\
         Options -Indexes +FollowSymLinks\n\
-        DirectoryIndex index.php index.html\n\
-        \n\
-        <RequireAll>\n\
-            Require all granted\n\
-        </RequireAll>\n\
+        DirectoryIndex index.php\n\
+        Require all granted\n\
     </Directory>\n\
     \n\
-    ErrorLog /proc/self/fd/2\n\
-    CustomLog /proc/self/fd/1 combined\n\
+    ErrorLog ${APACHE_LOG_DIR}/error.log\n\
+    CustomLog ${APACHE_LOG_DIR}/access.log combined\n\
 </VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
-# Настройка порта Apache для Render
+# Обновление конфигурации портов
 RUN echo "Listen 10000" > /etc/apache2/ports.conf
-RUN sed -i 's/Listen 80/Listen 10000/g' /etc/apache2/ports.conf
 
-# Обновление конфигурации Apache
-RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/apache2.conf
-RUN sed -i 's|/var/www/|/var/www/html/public/|g' /etc/apache2/conf-available/docker-php.conf
-
-# Создаем var директорию если не существует
+# Создаем необходимые директории
 RUN mkdir -p var/cache var/log
 
 # Установите права доступа
@@ -72,10 +64,10 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
     && chmod -R 777 var/
 
-# Очистка кеша Symfony (если нужно)
+# Очистка кеша Symfony
 RUN php bin/console cache:clear --no-warmup --env=prod || true
 
-# Укажите порт (Render использует порт 10000)
+# Укажите порт
 EXPOSE 10000
 
 # Запустите Apache
