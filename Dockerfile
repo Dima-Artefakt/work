@@ -1,6 +1,6 @@
 FROM php:8.0-apache
 
-# Установите системные зависимости
+# Установка системных зависимостей
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -9,11 +9,12 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
-    libpq-dev \  # ← ДОБАВЬТЕ ЭТУ СТРОЧКУ для PostgreSQL!
-    && docker-php-ext-install \
+    libpq-dev
+
+# Установка расширений PHP
+RUN docker-php-ext-install \
     pdo \
-    pdo_pgsql \  # ← PostgreSQL расширение
-    pdo_mysql \  # ← если нужно MySQL тоже
+    pdo_pgsql \
     mbstring \
     exif \
     pcntl \
