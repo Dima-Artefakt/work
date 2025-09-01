@@ -30,4 +30,4 @@ RUN chown -R www-data:www-data var/cache var/log
 EXPOSE 9000
 
 # Команда запуска PHP-FPM сервера
-CMD ["php-fpm"]
+php -S 0.0.0.0:$PORT -t public
