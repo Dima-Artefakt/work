@@ -1,4 +1,4 @@
-FROM php:8.0-fpm
+FROM php:8.0-cli
 
 # Установка системных зависимостей
 RUN apt-get update && apt-get install -y \
@@ -7,33 +7,29 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
+    libzip-dev \
     zip \
     unzip \
-    libzip-dev
-
-# Очистка кеша
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Установка PHP расширений
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+    libpq-dev \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip pdo pdo_pgsql
 
 # Установка Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Создание рабочей директории
+# Установка рабочей директории
 WORKDIR /var/www
 
 # Копирование файлов проекта
 COPY . .
 
-# Установка зависимостей
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Установка зависимостей Composer
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-# Настройка прав
-RUN chown -R www-data:www-data /var/www
+# Настройка прав для файлов
+RUN chown -R www-data:www-data /var/www/var
 
 # Expose порт
-EXPOSE 8000
+EXPOSE 8080
 
-# Запуск Symfony server
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+# Запуск PHP built-in server
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
