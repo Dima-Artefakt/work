@@ -5,9 +5,8 @@ services:
     dockerfilePath: Dockerfile
     plan: free
     port: 10000
-    # Явно отключаем стандартный build process
-    buildCommand: "./render-build.sh"
-    startCommand: "apache2-foreground"
+    buildCommand: "echo 'Using Dockerfile for build'"
+    startCommand: "php -S 0.0.0.0:10000 -t public"
     envVars:
       - key: APP_ENV
         value: prod
