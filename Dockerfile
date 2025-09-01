@@ -38,7 +38,7 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 COPY . .
 
 # Создайте apache конфиг на лету (важно для Render)
-RUN echo '<VirtualHost *:8080>\n\
+RUN echo '<VirtualHost *:10000>\n\
     ServerAdmin webmaster@localhost\n\
     DocumentRoot /var/www/html/public\n\
     \n\
@@ -70,7 +70,7 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
 # Укажите порт (Render использует порт 10000 по умолчанию)
-EXPOSE 8080
+EXPOSE 10000
 
 # Запустите Apache
 CMD ["apache2-foreground"]
