@@ -1,33 +1,76 @@
-# Базовый образ PHP с FPM и нужными расширениями
-FROM php:8.1-fpm
+FROM php:8.0-apache
 
-# Установка system и PHP расширений, необходимых для Symfony
+# Установите системные зависимости
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
-    libicu-dev \
-    libonig-dev \
+    curl \
     libzip-dev \
-    libpq-dev \
-    && docker-php-ext-install intl pdo pdo_pgsql pdo_mysql zip opcache
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    && docker-php-ext-install \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    sockets \
+    zip
 
-# Установка Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# Установите Composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-# Создание рабочей директории
-WORKDIR /var/www/symfony
+# Включите mod_rewrite для Apache
+RUN a2enmod rewrite
 
-# Копируем весь проект в контейнер
+# Установите рабочую директорию
+WORKDIR /var/www/html
+
+# Скопируйте composer.json и composer.lock
+COPY composer.json composer.lock ./
+
+# Установите зависимости PHP
+RUN composer install --no-dev --no-interaction --optimize-autoloader --no-scripts
+
+# Скопируйте весь код проекта
 COPY . .
 
-# Установка зависимостей PHP через composer
-RUN composer install --no-dev --optimize-autoloader
+# Создайте apache конфиг на лету (важно для Render)
+RUN echo '<VirtualHost *:8080>\n\
+    ServerAdmin webmaster@localhost\n\
+    DocumentRoot /var/www/html/public\n\
+    \n\
+    <Directory /var/www/html/public>\n\
+        AllowOverride All\n\
+        Options -Indexes +FollowSymLinks\n\
+        DirectoryIndex index.php index.html\n\
+        \n\
+        <RequireAll>\n\
+            Require all granted\n\
+        </RequireAll>\n\
+    </Directory>\n\
+    \n\
+    ErrorLog ${APACHE_LOG_DIR}/error.log\n\
+    CustomLog ${APACHE_LOG_DIR}/access.log combined\n\
+</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
-# Права на кеш и логи Symfony
-RUN chown -R www-data:www-data var/cache var/log
+# Также обновите apache2.conf для Render
+RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/apache2.conf
+RUN sed -i 's|/var/www/|/var/www/html/public/|g' /etc/apache2/conf-available/docker-php.conf
 
-# Открываем порт 9000 для PHP-FPM
-EXPOSE 9000
+# Убедитесь, что index.php существует
+RUN if [ ! -f /var/www/html/public/index.php ]; then \
+    echo "<?php echo 'Application is running!'; ?>" > /var/www/html/public/index.php; \
+    fi
 
-# Команда запуска PHP-FPM сервера
-php -S 0.0.0.0:$PORT -t public
+# Установите права доступа
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html
+
+# Укажите порт (Render использует порт 10000 по умолчанию)
+EXPOSE 8080
+
+# Запустите Apache
+CMD ["apache2-foreground"]
