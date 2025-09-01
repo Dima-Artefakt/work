@@ -19,7 +19,7 @@ class HpmePageController extends AbstractController
     {
         // $error = $authenticationUtils->getLastAuthenticationError();
         // $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
-
+        $itemsCollectionTopic = [];
         $itemsTopic = $em->getRepository(Topic::class)->findAll();
         foreach( $itemsTopic as $key=> $val){
             $itemsCollectionTopic[] = $em->getRepository(ItemCollection::class)
@@ -28,19 +28,30 @@ class HpmePageController extends AbstractController
                 ['createDate' => 'DESC']
             );
         };
-        arsort($itemsCollectionTopic);
-        $itemsCollection = $em->getRepository(ItemCollection::class)->findBy(
-            [],
-            ['createDate' => 'DESC']
-        );;
-        
+        if (count($itemsCollectionTopic)) {
+            arsort($itemsCollectionTopic);
+            $itemsCollection = $em->getRepository(ItemCollection::class)->findBy(
+                [],
+                ['createDate' => 'DESC']
+            );;
+            
+            return $this->render('hpme_page/homePage.html.twig', [
+                'controller_name' => 'HоmePageController',
+                // 'error' => $error,
+                'itemsCollection' => $itemsCollection,
+                'itemsTopic' => $itemsTopic,
+                'itemsCollectionTopic' => $itemsCollectionTopic
+            ]);
+        }
+
         return $this->render('hpme_page/homePage.html.twig', [
-            'controller_name' => 'HоmePageController',
-            // 'error' => $error,
-            'itemsCollection' => $itemsCollection,
-            'itemsTopic' => $itemsTopic,
-            'itemsCollectionTopic' => $itemsCollectionTopic
-        ]);
+                'controller_name' => 'HоmePageController',
+                // 'error' => $error,
+                'itemsCollection' => [],
+                'itemsTopic' => [],
+                'itemsCollectionTopic' => []
+            ]);
+        
     }
 
     #[Route('/abaut', name: 'abaut')]

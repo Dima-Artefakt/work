@@ -37,8 +37,8 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 # Скопируйте весь код проекта
 COPY . .
 
-# Создайте apache конфиг на лету (важно для Render)
-RUN echo '<VirtualHost *:8080>\n\
+# Настройка Apache для Render (использует порт 10000)
+RUN echo '<VirtualHost *:10000>\n\
     ServerAdmin webmaster@localhost\n\
     DocumentRoot /var/www/html/public\n\
     \n\
@@ -52,25 +52,31 @@ RUN echo '<VirtualHost *:8080>\n\
         </RequireAll>\n\
     </Directory>\n\
     \n\
-    ErrorLog ${APACHE_LOG_DIR}/error.log\n\
-    CustomLog ${APACHE_LOG_DIR}/access.log combined\n\
+    ErrorLog /proc/self/fd/2\n\
+    CustomLog /proc/self/fd/1 combined\n\
 </VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
-# Также обновите apache2.conf для Render
+# Настройка порта Apache для Render
+RUN echo "Listen 10000" > /etc/apache2/ports.conf
+RUN sed -i 's/Listen 80/Listen 10000/g' /etc/apache2/ports.conf
+
+# Обновление конфигурации Apache
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/apache2.conf
 RUN sed -i 's|/var/www/|/var/www/html/public/|g' /etc/apache2/conf-available/docker-php.conf
 
-# Убедитесь, что index.php существует
-RUN if [ ! -f /var/www/html/public/index.php ]; then \
-    echo "<?php echo 'Application is running!'; ?>" > /var/www/html/public/index.php; \
-    fi
+# Создаем var директорию если не существует
+RUN mkdir -p var/cache var/log
 
 # Установите права доступа
 RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html
+    && chmod -R 755 /var/www/html \
+    && chmod -R 777 var/
 
-# Укажите порт (Render использует порт 10000 по умолчанию)
-EXPOSE 8080
+# Очистка кеша Symfony (если нужно)
+RUN php bin/console cache:clear --no-warmup --env=prod || true
+
+# Укажите порт (Render использует порт 10000)
+EXPOSE 10000
 
 # Запустите Apache
 CMD ["apache2-foreground"]
