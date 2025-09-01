@@ -37,7 +37,12 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 # Скопируйте весь код проекта
 COPY . .
 
-# Создайте apache конфиг на лету (важно для Render)
+# Настройка Apache для Render.com
+# Изменим порт Apache с 80 на 10000
+RUN sed -i 's/80/10000/g' /etc/apache2/ports.conf
+RUN sed -i 's/80/10000/g' /etc/apache2/sites-available/*.conf
+
+# Создаем виртуальный хост
 RUN echo '<VirtualHost *:10000>\n\
     ServerAdmin webmaster@localhost\n\
     DocumentRoot /var/www/html/public\n\
