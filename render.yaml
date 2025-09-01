@@ -4,9 +4,9 @@ services:
     env: docker
     dockerfilePath: Dockerfile
     plan: free
-    port: 10000
-    buildCommand: "echo 'Using Dockerfile for build'"
-    startCommand: "php -S 0.0.0.0:10000 -t public"
+    port: 10000  # Явно указываем порт
+    buildCommand: "echo 'Build completed'"
+    startCommand: "/usr/local/bin/php -S 0.0.0.0:10000 -t public"
     envVars:
       - key: APP_ENV
         value: prod

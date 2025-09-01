@@ -7,8 +7,10 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libpng-dev \
     libonig-dev \
-    libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip gd
+    libxml2-dev
+
+# Установите расширения PHP
+RUN docker-php-ext-install pdo_mysql mbstring zip gd
 
 WORKDIR /var/www/html
 
@@ -29,7 +31,8 @@ RUN mkdir -p var/cache var/log && \
 # Очищаем кеш Symfony
 RUN php bin/console cache:clear --env=prod --no-warmup || true
 
+# ЯВНО УКАЗЫВАЕМ ПОРТ (важно для Render)
 EXPOSE 10000
 
-# Запускаем PHP built-in server (используем полный путь)
+# Запускаем PHP сервер
 CMD ["/usr/local/bin/php", "-S", "0.0.0.0:10000", "-t", "public"]
