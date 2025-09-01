@@ -5,8 +5,8 @@ services:
     dockerfilePath: Dockerfile
     plan: free
     port: 10000
-    # ОТКЛЮЧАЕМ автоматический запуск Composer
-    buildCommand: ""
+    # Явно отключаем стандартный build process
+    buildCommand: "./render-build.sh"
     startCommand: "apache2-foreground"
     envVars:
       - key: APP_ENV
