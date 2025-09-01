@@ -22,24 +22,6 @@ RUN docker-php-ext-install \
     gd \
     sockets \
     zip
-# RUN apt-get update && apt-get install -y \
-#     git \
-#     unzip \
-#     curl \
-#     libzip-dev \
-#     libpng-dev \
-#     libonig-dev \
-#     libxml2-dev \
-#     && docker-php-ext-install \
-#     pdo_mysql \
-#     mbstring \
-#     exif \
-#     pcntl \
-#     bcmath \
-#     gd \
-#     sockets \
-#     zip
-    
 
 # Установите Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
@@ -101,3 +83,12 @@ EXPOSE 10000
 
 # Запустите Apache
 CMD ["apache2-foreground"]
+
+# Устанавливаем зависимости
+RUN composer install --no-dev --optimize-autoloader
+
+# Выполняем миграции
+RUN php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+
+# Очищаем кеш
+RUN php bin/console cache:clear --env=prod
