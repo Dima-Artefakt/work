@@ -1,35 +1,33 @@
-FROM php:8.0-cli
+# Базовый образ PHP с FPM и нужными расширениями
+FROM php:8.1-fpm
 
-# Установка зависимостей
+# Установка system и PHP расширений, необходимых для Symfony
 RUN apt-get update && apt-get install -y \
-    libpng-dev \
+    git \
+    unzip \
+    libicu-dev \
     libonig-dev \
-    libxml2-dev \
     libzip-dev \
     libpq-dev \
-    zip unzip \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip pdo pdo_pgsql
+    && docker-php-ext-install intl pdo pdo_pgsql pdo_mysql zip opcache
 
 # Установка Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www
+# Создание рабочей директории
+WORKDIR /var/www/symfony
 
-# Копирование файлов
+# Копируем весь проект в контейнер
 COPY . .
 
-# Установка зависимостей
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# Установка зависимостей PHP через composer
+RUN composer install --no-dev --optimize-autoloader
 
-# Настройка прав
-RUN mkdir -p var/cache var/log
-RUN chmod -R 777 var/
+# Права на кеш и логи Symfony
+RUN chown -R www-data:www-data var/cache var/log
 
-# Отладочная информация
-RUN echo "PHP version:" && php --version
-RUN echo "Public directory:" && ls -la public/
+# Открываем порт 9000 для PHP-FPM
+EXPOSE 9000
 
-EXPOSE 8080
-
-# Используйте shell форму команды
-CMD php -S 0.0.0.0:8080 -t public
+# Команда запуска PHP-FPM сервера
+CMD ["php-fpm"]
