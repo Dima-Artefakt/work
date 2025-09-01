@@ -9,8 +9,11 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
+    libpq-dev \  # ← ДОБАВЬТЕ ЭТУ СТРОЧКУ для PostgreSQL!
     && docker-php-ext-install \
-    pdo_mysql \
+    pdo \
+    pdo_pgsql \  # ← PostgreSQL расширение
+    pdo_mysql \  # ← если нужно MySQL тоже
     mbstring \
     exif \
     pcntl \
@@ -18,6 +21,24 @@ RUN apt-get update && apt-get install -y \
     gd \
     sockets \
     zip
+# RUN apt-get update && apt-get install -y \
+#     git \
+#     unzip \
+#     curl \
+#     libzip-dev \
+#     libpng-dev \
+#     libonig-dev \
+#     libxml2-dev \
+#     && docker-php-ext-install \
+#     pdo_mysql \
+#     mbstring \
+#     exif \
+#     pcntl \
+#     bcmath \
+#     gd \
+#     sockets \
+#     zip
+    
 
 # Установите Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
