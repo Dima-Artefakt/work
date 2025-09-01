@@ -78,20 +78,10 @@ RUN if [ ! -f /var/www/html/public/index.php ]; then \
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
-# ПРОВЕРЯЕМ наличие миграций перед выполнением
-RUN if [ -d "migrations" ] && [ "$(ls -A migrations)" ]; then \
-    echo "Выполняем миграции..." && \
-    php bin/console doctrine:migrations:migrate --no-interaction --env=prod; \
-else \
-    echo "Миграций нет, создаем схему..." && \
-    php bin/console doctrine:schema:update --force --env=prod; \
-fi
-
-# Очищаем кеш
-RUN php bin/console cache:clear --env=prod
-
 # Укажите порт (Render использует порт 10000 по умолчанию)
 EXPOSE 10000
 
 # Запустите Apache
 CMD ["apache2-foreground"]
+
+CMD ["sh", "-c", "php bin/console doctrine:migrations:migrate --no-interaction --env=prod && php bin/console cache:clear --env=prod && apache2-foreground"]
