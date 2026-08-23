@@ -1,0 +1,70 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/var/
+/vendor/
+/.history/
+###< symfony/framework-bundle ###
+
+###> PHP ###
+.php-cs-fixer.cache
+.phpunit.result.cache
+*.cache
+*.log
+*.pid
+*.gz
+.DS_Store
+Thumbs.db
+###< PHP ###
+
+###> Node / NPM ###
+/node_modules/
+/npm-debug.log*
+/yarn-debug.log*
+/yarn-error.log*
+/package-lock.json
+/yarn.lock
+/.yarn/
+/.npm/
+###< Node / NPM ###
+
+###> IDE ###
+/.vscode/
+/.idea/
+/*.iml
+/.project
+/.settings/
+/.classpath
+###< IDE ###
+
+###> Docker ###
+/docker-compose.override.yml
+/.docker/
+###< Docker ###
+
+###> Symfony UX Vue ###
+/public/build/
+/assets/build/
+###< Symfony UX Vue ###
+
+###> Symfony specific ###
+/.php-version
+/php.ini
+/.env
+/.env.*
+###< Symfony specific ###
+
+###> Testing ###
+/coverage/
+/phpunit.xml
+/.phpunit/
+###< Testing ###
+
+###> OS Specific ###
+*.swp
+*.swo
+*~
+/.directory
+###< OS Specific ###

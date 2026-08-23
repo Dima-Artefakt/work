@@ -1,0 +1,16 @@
+<VirtualHost *:80>
+    ServerName localhost
+    DocumentRoot /var/www/html/tempWork/work-aaaa/public
+
+    <Directory /var/www/html/tempWork/work-aaaa/public>
+        AllowOverride All
+        Require all granted
+        Options FollowSymLinks
+        
+        # Для Symfony
+        FallbackResource /index.php
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
